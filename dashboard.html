@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+:root{
+  --violet:#7C5CFF;--cyan:#00E0FF;--pink:#FF5C8A;--green:#3DDC97;
+  --grad:linear-gradient(100deg,var(--violet),var(--cyan));
+  --font-d:'Sora',sans-serif;--font-b:'Manrope',sans-serif;--font-m:'JetBrains Mono',monospace;
+}
+[data-theme="dark"]{
+  --bg:#070B18;--panel:#0D1329;--card:rgba(255,255,255,.04);--card-2:rgba(255,255,255,.05);
+  --border:rgba(255,255,255,.09);--text:#EAF0FF;--muted:#94A2C6;
+}
+[data-theme="light"]{
+  --bg:#F5F7FE;--panel:#FFFFFF;--card:rgba(20,30,70,.035);--card-2:rgba(20,30,70,.05);
+  --border:rgba(30,40,90,.13);--text:#141A33;--muted:#5A6485;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;display:flex;transition:background .4s,color .4s}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--violet);border-radius:8px}
+
+aside{width:250px;background:var(--panel);border-right:1px solid var(--border);padding:26px 18px;position:fixed;top:0;bottom:0;display:flex;flex-direction:column;z-index:20;transition:transform .3s,background .4s}
+.brand{font-family:var(--font-m);font-size:1rem;margin-bottom:34px;padding-left:8px}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.side-link{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--muted);font-weight:600;font-size:.9rem;cursor:pointer;border:0;background:none;width:100%;text-align:left;font-family:var(--font-b);transition:.25s;margin-bottom:4px}
+.side-link i{width:20px;text-align:center}
+.side-link:hover{color:var(--text);background:var(--card)}
+.side-link.active{color:#fff;background:linear-gradient(100deg,rgba(124,92,255,.28),rgba(0,224,255,.16));border:1px solid rgba(124,92,255,.35)}
+[data-theme="light"] .side-link.active{color:var(--text)}
+.side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.view-site{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;font-size:.88rem;text-decoration:none;transition:.25s}
+.view-site:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,92,255,.4)}
+.theme-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--border);font-size:.85rem;font-weight:600;color:var(--muted)}
+.switch{width:44px;height:24px;border-radius:99px;background:var(--card-2);border:1px solid var(--border);position:relative;cursor:pointer;transition:.3s}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--grad);transition:.3s;display:grid;place-items:center}
+[data-theme="light"] .switch::after{transform:translateX(20px)}
+
+main{margin-left:250px;flex:1;padding:30px 36px 80px;max-width:1000px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.topbar h1{font-family:var(--font-d);font-size:1.5rem}
+.topbar h1 i{color:var(--cyan);margin-right:8px}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:700;font-size:.86rem;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:var(--font-b);transition:.25s;text-decoration:none}
+.btn:hover{transform:translateY(-2px)}
+.btn.save{background:var(--grad);border:0;color:#fff}
+.btn.save:hover{box-shadow:0 8px 24px rgba(0,224,255,.35)}
+.btn.danger{color:var(--pink);border-color:rgba(255,92,138,.35)}
+.btn.danger:hover{background:rgba(255,92,138,.12)}
+
+.panel{display:none;animation:fade .35s}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:18px}
+.card h3{font-family:var(--font-d);font-size:1rem;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:.76rem;font-weight:700;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+input,textarea{width:100%;background:var(--card-2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;color:var(--text);font-family:var(--font-b);font-size:.9rem;transition:.25s}
+input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,224,255,.12)}
+textarea{resize:vertical;min-height:90px}
+.hint{font-size:.74rem;color:var(--muted);margin-top:5px}
+.hint a{color:var(--cyan)}
+.icon-field{position:relative}
+.icon-field .prev{position:absolute;right:12px;top:38px;color:var(--cyan);font-size:1.1rem;pointer-events:none}
+
+.item-card{border-left:3px solid var(--violet)}
+.item-card .del{background:none;border:0;color:var(--pink);cursor:pointer;font-size:1rem;padding:6px;border-radius:8px;transition:.2s}
+.item-card .del:hover{background:rgba(255,92,138,.12)}
+.add-btn{width:100%;padding:14px;border:2px dashed var(--border);border-radius:14px;background:none;color:var(--muted);font-weight:700;cursor:pointer;font-family:var(--font-b);transition:.25s;margin-bottom:18px}
+.add-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.toast{position:fixed;bottom:26px;right:26px;background:var(--panel);border:1px solid var(--green);color:var(--text);padding:14px 22px;border-radius:13px;font-weight:600;font-size:.88rem;display:flex;align-items:center;gap:10px;transform:translateY(90px);opacity:0;transition:.4s;z-index:99}
+.toast.show{transform:none;opacity:1}
+.toast i{color:var(--green)}
+.toast.warn{border-color:var(--pink)}.toast.warn i{color:var(--pink)}
+
+.notice{background:rgba(255,194,75,.08);border:1px solid rgba(255,194,75,.3);border-radius:13px;padding:14px 18px;font-size:.84rem;color:#C79320;margin-bottom:22px;display:flex;gap:10px;align-items:flex-start}
+[data-theme="dark"] .notice{color:#FFD98A}
+.burger{display:none;position:fixed;top:14px;left:14px;z-index:30;background:var(--panel);border:1px solid var(--border);color:var(--text);width:42px;height:42px;border-radius:11px;cursor:pointer;font-size:1.1rem}
+
+@media(max-width:900px){
+  aside{transform:translateX(-100%)}aside.open{transform:none}
+  main{margin-left:0;padding:70px 18px 80px}
+  .grid2{grid-template-columns:1fr}
+  .burger{display:block}
+}
+</style>
+</head>
+<body>
+
+<button class="burger" id="burger"><i class="fa-solid fa-bars"></i></button>
+
+<aside id="sidebar">
+  <div class="brand">&lt;<span>Dashboard</span>/&gt;</div>
+  <button class="side-link active" data-panel="profile"><i class="fa-solid fa-user"></i> Profile</button>
+  <button class="side-link" data-panel="projects"><i class="fa-solid fa-diagram-project"></i> Projects</button>
+  <button class="side-link" data-panel="skills"><i class="fa-solid fa-bolt"></i> Skills</button>
+  <button class="side-link" data-panel="experience"><i class="fa-solid fa-briefcase"></i> Experience</button>
+  <button class="side-link" data-panel="education"><i class="fa-solid fa-graduation-cap"></i> Education</button>
+  <div class="side-bottom">
+    <div class="theme-row"><span><i class="fa-solid fa-circle-half-stroke"></i> Theme</span>
+      <div class="switch" id="themeSwitch"></div></div>
+    <a class="view-site" href="index.html" target="_blank"><i class="fa-solid fa-eye"></i> View Site</a>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <h1><i class="fa-solid fa-gauge-high"></i> Portfolio Dashboard</h1>
+    <div class="top-actions">
+      <label class="btn" for="importFile" style="cursor:pointer"><i class="fa-solid fa-file-import"></i> Load data.json</label>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn danger" id="resetBtn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+      <button class="btn" id="saveBtn"><i class="fa-solid fa-download"></i> Download data.json</button>
+      <button class="btn save" id="publishBtn"><i class="fa-solid fa-cloud-arrow-up"></i> Publish to Firebase</button>
+    </div>
+  </div>
+
+  <div class="notice"><i class="fa-solid fa-circle-info"></i>
+    <div id="noticeText">Edit your content, then <b>Publish to Firebase</b> to update the live site instantly for everyone. No Firebase yet? Use <b>Download data.json</b> and replace the file next to <code>index.html</code>. Icons use <b>Font Awesome</b> — browse at <a href="https://fontawesome.com/icons" target="_blank">fontawesome.com/icons</a>.</div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="panel active" id="panel-profile">
+    <div class="card">
+      <h3><span><i class="fa-solid fa-id-card" style="color:var(--cyan)"></i> Personal Info</span></h3>
+      <div class="grid2">
+        <div><label>Full name</label><input id="f-name"></div>
+        <div><label>Logo initials</label><input id="f-logo" maxlength="4"></div>
+        <div><label>Email</label><input id="f-email" type="email"></div>
+        <div><label>Phone</label><input id="f-phone"></div>
+        <div><label>Location</label><input id="f-location"></div>
+        <div><label>Hero eyebrow (code line)</label><input id="f-eyebrow"></div>
+        <div><label>LinkedIn URL</label><input id="f-linkedin"></div>
+        <div><label>GitHub URL</label><input id="f-github"></div>
+      </div>
+      <label>Typing roles (comma separated)</label><input id="f-roles">
+      <label>Hero subtitle</label><textarea id="f-heroSub"></textarea>
+      <label>About text</label><textarea id="f-about" style="min-height:130px"></textarea>
+    </div>
+    <div class="card">
+      <h3><span><i class="fa-solid fa-tags" style="color:var(--violet)"></i> About tags</span>
+        <button class="btn" id="addTag" style="padding:7px 14px;font-size:.78rem"><i class="fa-solid fa-plus"></i> Add</button></h3>
+      <div id="tagsList"></div>
+    </div>
+    <div class="card">
+      <h3><span><i class="fa-solid fa-chart-simple" style="color:var(--pink)"></i> Stats</span></h3>
+      <div id="statsList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-projects">
+    <button class="add-btn" id="addProject"><i class="fa-solid fa-plus"></i> Add Project</button>
+    <div id="projectsList"></div>
+  </div>
+
+  <div class="panel" id="panel-skills">
+    <button class="add-btn" id="addSkill"><i class="fa-solid fa-plus"></i> Add Skill</button>
+    <div id="skillsList"></div>
+  </div>
+
+  <div class="panel" id="panel-experience">
+    <button class="add-btn" id="addExp"><i class="fa-solid fa-plus"></i> Add Experience</button>
+    <div id="expList"></div>
+  </div>
+
+  <div class="panel" id="panel-education">
+    <button class="add-btn" id="addEdu"><i class="fa-solid fa-plus"></i> Add Education</button>
+    <div id="eduList"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg">Saved!</span></div>
+
+<script>
+const DEFAULT_DATA = {
+  name:"Mohamed Ashraf", logo:"MA", eyebrow:'console.log("Hello, World!")',
+  roles:["Frontend Developer","React & Next.js Developer","Angular Developer","UI Enthusiast"],
+  heroSub:"Frontend Developer crafting dynamic, responsive and user-friendly web applications with a passion for clean UI and performance.",
+  about:"Frontend Developer with hands-on experience building dynamic, responsive, and user-friendly web applications. Skilled in modern front-end technologies including HTML5, CSS3, JavaScript (ES6), TypeScript, React, Next.js, and Angular, with a solid full-stack background (MEARN). Passionate about clean UI, performance, and staying up to date with the latest technologies to deliver high-quality products.",
+  aboutTags:[
+    {name:"React",icon:"fa-brands fa-react"},{name:"Next.js",icon:"fa-solid fa-n"},
+    {name:"Angular",icon:"fa-brands fa-angular"},{name:"TypeScript",icon:"fa-solid fa-code"},
+    {name:"Tailwind",icon:"fa-solid fa-wind"},{name:"Node.js",icon:"fa-brands fa-node-js"},
+    {name:"Figma",icon:"fa-brands fa-figma"}],
+  stats:[{num:"2+",label:"Years Experience",icon:"fa-solid fa-briefcase"},{num:"8+",label:"Projects Built",icon:"fa-solid fa-diagram-project"},{num:"10+",label:"Technologies",icon:"fa-solid fa-layer-group"},{num:"100%",label:"Passion for UI",icon:"fa-solid fa-heart"}],
+  email:"mohmmedashrraf@gmail.com", phone:"+20 101 522 8522", location:"Cairo, Egypt",
+  linkedin:"https://www.linkedin.com/in/mohamedashrraf", github:"https://github.com/mohamedashrraf",
+  skills:[
+    {icon:"fa-brands fa-react",color:"#61DAFB",name:"React & Next.js",desc:"SPA / SSR apps"},
+    {icon:"fa-brands fa-angular",color:"#DD0031",name:"Angular & RxJS",desc:"Enterprise apps"},
+    {icon:"fa-brands fa-js",color:"#F7DF1E",name:"JavaScript ES6+",desc:"TypeScript, DOM/BOM"},
+    {icon:"fa-brands fa-html5",color:"#E44D26",name:"HTML5 & CSS3",desc:"SASS, animations"},
+    {icon:"fa-brands fa-sass",color:"#CD6799",name:"SASS & SCSS",desc:"Styling at scale"},
+    {icon:"fa-solid fa-wind",color:"#38BDF8",name:"Tailwind CSS",desc:"Utility-first UI"},
+    {icon:"fa-brands fa-bootstrap",color:"#7952B3",name:"Bootstrap",desc:"Responsive grids"},
+    {icon:"fa-brands fa-node-js",color:"#3C873A",name:"Node.js & Express",desc:"REST APIs"},
+    {icon:"fa-solid fa-leaf",color:"#4DB33D",name:"MongoDB",desc:"Mongoose ODM"},
+    {icon:"fa-brands fa-figma",color:"#A259FF",name:"UI/UX Design",desc:"Figma prototypes"},
+    {icon:"fa-solid fa-vial-circle-check",color:"#C21325",name:"Unit Testing",desc:"Jest & Karma"},
+    {icon:"fa-brands fa-git-alt",color:"#F05033",name:"Git & GitHub",desc:"Version control"}],
+  experience:[
+    {date:"Dec 2024 — Present",title:"Frontend Developer",org:"El-Moasser Books",desc:"Building and maintaining modern, responsive web interfaces for educational products."},
+    {date:"Sep 2024 — Dec 2024",title:"Frontend Developer (Project-based)",org:"Argaam",desc:"Delivered frontend features for a financial content platform on a project basis."}],
+  education:[
+    {date:"Jul 2023 — Nov 2023",title:"Full-Stack Web Development (MEARN)",org:"ITI — Information Technology Institute",desc:"Intensive code camp covering MongoDB, Express, Angular, React and Node.js."},
+    {date:"2017 — 2021",title:"Bachelor of Computers & Information",org:"Assiut University",desc:"Graduation project (AI Melanoma Detector) grade: A."}],
+  projects:[
+    {title:"CMS — Content Management System",desc:"Manage blog posts (create, edit, delete) and user roles with a clean admin flow.",tags:[{name:"Angular",icon:"fa-brands fa-angular"},{name:"TypeScript",icon:"fa-solid fa-code"},{name:"RxJS",icon:"fa-solid fa-bolt"}],icon:"fa-solid fa-layer-group",grad:"linear-gradient(135deg,#7C5CFF,#00E0FF)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/CMS"},
+    {title:"Event Management App",desc:"ITI graduation project: manage events, hosts and live event-room chats. Full-stack MEARN.",tags:[{name:"React",icon:"fa-brands fa-react"},{name:"Node.js",icon:"fa-brands fa-node-js"},{name:"MongoDB",icon:"fa-solid fa-leaf"}],icon:"fa-solid fa-calendar-check",grad:"linear-gradient(135deg,#FF5C8A,#FFC24B)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/Event-Management"},
+    {title:"AI Melanoma Detector",desc:"Skin-cancer detection web app powered by an AI model that helps doctors classify samples.",tags:[{name:"AI",icon:"fa-solid fa-brain"},{name:"Web App",icon:"fa-solid fa-globe"},{name:"Health",icon:"fa-solid fa-heart-pulse"}],icon:"fa-solid fa-brain",grad:"linear-gradient(135deg,#00E0FF,#3C873A)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/AI-Melanoma"},
+    {title:"Movies App",desc:"Browse popular movies, view details, and manage a personal wishlist.",tags:[{name:"Angular",icon:"fa-brands fa-angular"},{name:"API",icon:"fa-solid fa-plug"},{name:"Wishlist",icon:"fa-solid fa-heart"}],icon:"fa-solid fa-clapperboard",grad:"linear-gradient(135deg,#F72585,#7209B7)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/M-Movies"},
+    {title:"Store App",desc:"E-commerce app to browse, search and add products to a shopping cart.",tags:[{name:"Angular",icon:"fa-brands fa-angular"},{name:"E-commerce",icon:"fa-solid fa-cart-shopping"}],icon:"fa-solid fa-cart-shopping",grad:"linear-gradient(135deg,#FFC24B,#FF5C8A)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/product-store"},
+    {title:"Trello Clone",desc:"Task and process management with boards and drag-friendly workflows.",tags:[{name:"React",icon:"fa-brands fa-react"},{name:"Next.js",icon:"fa-solid fa-n"}],icon:"fa-brands fa-trello",grad:"linear-gradient(135deg,#0079BF,#00E0FF)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/Trello"},
+    {title:"Saraha App",desc:"Receive anonymous messages through a simple, friendly interface.",tags:[{name:"React",icon:"fa-brands fa-react"},{name:"Auth",icon:"fa-solid fa-lock"}],icon:"fa-solid fa-envelope-open-text",grad:"linear-gradient(135deg,#3C873A,#00E0FF)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/saraha"},
+    {title:"Instagram Clone",desc:"Posts and likes in an Instagram-style feed built with vanilla JS.",tags:[{name:"JavaScript",icon:"fa-brands fa-js"},{name:"Bootstrap",icon:"fa-brands fa-bootstrap"}],icon:"fa-brands fa-instagram",grad:"linear-gradient(135deg,#833AB4,#FD1D1D,#FCB045)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf/instagram"}]
+};
+
+let data = structuredClone(DEFAULT_DATA);
+const normTag = t => typeof t === "string" ? {name:t,icon:"fa-solid fa-code"} : t;
+
+function sanitize(d){
+  d = { ...structuredClone(DEFAULT_DATA), ...d };
+  d.aboutTags = (d.aboutTags||[]).map(normTag);
+  d.projects  = (d.projects||[]).map(p => ({...p, tags:(p.tags||[]).map(normTag)}));
+  if (!d.experience) d.experience = structuredClone(DEFAULT_DATA.experience);
+  if (!d.education)  d.education  = structuredClone(DEFAULT_DATA.education);
+  d.stats = (d.stats||[]).map((s,i)=>({icon:DEFAULT_DATA.stats[i]?.icon||"fa-solid fa-star",...s}));
+  return d;
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+
+/* Firebase init (safe if config empty) */
+let db = null;
+if (window.FIREBASE_READY) {
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+  } catch(e){ console.warn("Firebase init failed", e); }
+}
+
+/* Load current content: Firebase → data.json → defaults */
+(async function loadCurrent(){
+  if (db) {
+    try {
+      const snap = await db.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC).get();
+      if (snap.exists) { data = sanitize(snap.data()); renderAll(); toast("Loaded live content from Firebase"); return; }
+    } catch (e) { console.warn("Firestore read failed", e); }
+  }
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    if (res.ok) { data = sanitize(await res.json()); renderAll(); toast("Loaded data.json"); return; }
+  } catch (e) {}
+  data = sanitize(data); renderAll();
+})();
+
+/* theme */
+(function(){ let t="dark"; try{t=localStorage.getItem("theme")||"dark";}catch(e){} document.documentElement.setAttribute("data-theme",t); })();
+$("themeSwitch").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  try{ localStorage.setItem("theme",next); }catch(e){}
+});
+
+/* tabs */
+document.querySelectorAll(".side-link").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".side-link").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  $("panel-"+btn.dataset.panel).classList.add("active");
+  $("sidebar").classList.remove("open");
+}));
+$("burger").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+
+/* live icon preview binding */
+function bindIconPreview(scope){
+  (scope||document).querySelectorAll("[data-iconpreview]").forEach(inp=>{
+    const prev = inp.parentElement.querySelector(".prev");
+    inp.addEventListener("input", ()=>{ if(prev) prev.className = "prev "+inp.value; });
+  });
+}
+
+/* ---- PROFILE ---- */
+function fillProfile(){
+  $("f-name").value=data.name; $("f-logo").value=data.logo;
+  $("f-email").value=data.email; $("f-phone").value=data.phone;
+  $("f-location").value=data.location; $("f-eyebrow").value=data.eyebrow;
+  $("f-linkedin").value=data.linkedin; $("f-github").value=data.github;
+  $("f-roles").value=data.roles.join(", ");
+  $("f-heroSub").value=data.heroSub; $("f-about").value=data.about;
+  renderTags(); renderStats();
+}
+function renderTags(){
+  $("tagsList").innerHTML = data.aboutTags.map((t,i)=>`
+    <div class="grid2" style="margin-bottom:10px;align-items:end">
+      <div><label>Tag ${i+1} name</label><input data-tag="${i}" data-k="name" value="${esc(t.name)}"></div>
+      <div class="icon-field" style="display:flex;gap:8px;align-items:end">
+        <div style="flex:1"><label>Icon class</label><input data-tag="${i}" data-k="icon" data-iconpreview value="${esc(t.icon)}"><i class="prev ${esc(t.icon)}" style="position:absolute;right:44px;top:38px"></i></div>
+        <button class="del" data-deltag="${i}" style="margin-bottom:8px"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`).join("");
+  $("tagsList").querySelectorAll("[data-deltag]").forEach(b=>b.addEventListener("click",()=>{readAll();data.aboutTags.splice(+b.dataset.deltag,1);renderTags();}));
+  bindIconPreview($("tagsList"));
+}
+$("addTag").addEventListener("click",()=>{readAll();data.aboutTags.push({name:"New",icon:"fa-solid fa-star"});renderTags();});
+function renderStats(){
+  $("statsList").innerHTML = data.stats.map((s,i)=>`
+    <div class="grid2" style="margin-bottom:10px">
+      <div><label>Number ${i+1}</label><input data-stat="${i}" data-k="num" value="${esc(s.num)}"></div>
+      <div class="icon-field"><label>Label ${i+1}</label><input data-stat="${i}" data-k="label" value="${esc(s.label)}"></div>
+      <div class="icon-field" style="grid-column:1/-1"><label>Icon class</label><input data-stat="${i}" data-k="icon" data-iconpreview value="${esc(s.icon)}"><i class="prev ${esc(s.icon)}"></i></div>
+    </div>`).join("");
+  bindIconPreview($("statsList"));
+}
+function readProfile(){
+  data.name=$("f-name").value; data.logo=$("f-logo").value;
+  data.email=$("f-email").value; data.phone=$("f-phone").value;
+  data.location=$("f-location").value; data.eyebrow=$("f-eyebrow").value;
+  data.linkedin=$("f-linkedin").value; data.github=$("f-github").value;
+  data.roles=$("f-roles").value.split(",").map(s=>s.trim()).filter(Boolean);
+  data.heroSub=$("f-heroSub").value; data.about=$("f-about").value;
+  document.querySelectorAll("[data-tag]").forEach(inp=>data.aboutTags[+inp.dataset.tag][inp.dataset.k]=inp.value);
+  document.querySelectorAll("[data-stat]").forEach(inp=>data.stats[+inp.dataset.stat][inp.dataset.k]=inp.value);
+}
+
+/* ---- PROJECTS ---- */
+function renderProjects(){
+  $("projectsList").innerHTML = data.projects.map((p,i)=>`
+    <div class="card item-card">
+      <h3><span><i class="${esc(p.icon)}" style="color:var(--cyan)"></i> ${esc(p.title)||"New project"}</span>
+        <button class="del" data-delp="${i}"><i class="fa-solid fa-trash"></i></button></h3>
+      <div class="grid2">
+        <div><label>Title</label><input data-p="${i}" data-k="title" value="${esc(p.title)}"></div>
+        <div class="icon-field"><label>Header icon</label><input data-p="${i}" data-k="icon" data-iconpreview value="${esc(p.icon)}"><i class="prev ${esc(p.icon)}"></i></div>
+        <div><label>Live demo URL</label><input data-p="${i}" data-k="live" value="${esc(p.live)}">
+          <div class="hint">Temporary: Google — swap for the real link when deployed</div></div>
+        <div><label>GitHub code URL</label><input data-p="${i}" data-k="code" value="${esc(p.code)}"></div>
+        <div><label>Header gradient (CSS)</label><input data-p="${i}" data-k="grad" value="${esc(p.grad)}"></div>
+      </div>
+      <label>Description</label><textarea data-p="${i}" data-k="desc">${esc(p.desc)}</textarea>
+      <label>Tech tags <span style="text-transform:none;font-weight:500">(name : icon-class, comma separated)</span></label>
+      <input data-p="${i}" data-k="tags" value="${esc(p.tags.map(t=>t.name+' : '+t.icon).join(', '))}">
+      <div class="hint">e.g. <code>React : fa-brands fa-react, Node.js : fa-brands fa-node-js</code></div>
+    </div>`).join("");
+  $("projectsList").querySelectorAll("[data-delp]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Delete this project?")){readAll();data.projects.splice(+b.dataset.delp,1);renderProjects();}}));
+  bindIconPreview($("projectsList"));
+}
+$("addProject").addEventListener("click",()=>{readAll();data.projects.unshift({title:"",desc:"",tags:[],icon:"fa-solid fa-code",grad:"linear-gradient(135deg,#7C5CFF,#00E0FF)",live:"https://www.google.com",code:"https://github.com/mohamedashrraf"});renderProjects();});
+function parseTags(str){return str.split(",").map(s=>s.trim()).filter(Boolean).map(pair=>{const[n,ic]=pair.split(":").map(x=>x.trim());return{name:n||"",icon:ic||"fa-solid fa-code"};});}
+function readProjects(){
+  document.querySelectorAll("[data-p]").forEach(inp=>{
+    const p=data.projects[+inp.dataset.p], k=inp.dataset.k;
+    p[k]=k==="tags"?parseTags(inp.value):inp.value;
+  });
+}
+
+/* ---- SKILLS ---- */
+function renderSkills(){
+  $("skillsList").innerHTML = data.skills.map((s,i)=>`
+    <div class="card item-card">
+      <h3><span><i class="${esc(s.icon)}" style="color:${esc(s.color)}"></i> ${esc(s.name)||"New skill"}</span>
+        <button class="del" data-dels="${i}"><i class="fa-solid fa-trash"></i></button></h3>
+      <div class="grid2">
+        <div><label>Name</label><input data-s="${i}" data-k="name" value="${esc(s.name)}"></div>
+        <div><label>Short description</label><input data-s="${i}" data-k="desc" value="${esc(s.desc)}"></div>
+        <div class="icon-field"><label>Icon class</label><input data-s="${i}" data-k="icon" data-iconpreview value="${esc(s.icon)}"><i class="prev ${esc(s.icon)}"></i></div>
+        <div><label>Icon color (hex)</label><input data-s="${i}" data-k="color" value="${esc(s.color)}"></div>
+      </div>
+    </div>`).join("");
+  $("skillsList").querySelectorAll("[data-dels]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Delete this skill?")){readAll();data.skills.splice(+b.dataset.dels,1);renderSkills();}}));
+  bindIconPreview($("skillsList"));
+}
+$("addSkill").addEventListener("click",()=>{readAll();data.skills.unshift({icon:"fa-solid fa-star",color:"#00E0FF",name:"",desc:""});renderSkills();});
+function readSkills(){document.querySelectorAll("[data-s]").forEach(inp=>data.skills[+inp.dataset.s][inp.dataset.k]=inp.value);}
+
+/* ---- EXPERIENCE / EDUCATION ---- */
+function renderTL(list, key, containerId){
+  $(containerId).innerHTML = list.map((t,i)=>`
+    <div class="card item-card">
+      <h3><span><i class="fa-regular fa-calendar" style="color:var(--pink)"></i> ${esc(t.title)||"New entry"}</span>
+        <button class="del" data-del${key}="${i}"><i class="fa-solid fa-trash"></i></button></h3>
+      <div class="grid2">
+        <div><label>Date range</label><input data-${key}="${i}" data-k="date" value="${esc(t.date)}"></div>
+        <div><label>Title / role</label><input data-${key}="${i}" data-k="title" value="${esc(t.title)}"></div>
+      </div>
+      <label>Organization</label><input data-${key}="${i}" data-k="org" value="${esc(t.org)}">
+      <label>Description</label><textarea data-${key}="${i}" data-k="desc">${esc(t.desc)}</textarea>
+    </div>`).join("");
+  $(containerId).querySelectorAll(`[data-del${key}]`).forEach(b=>b.addEventListener("click",()=>{if(confirm("Delete this entry?")){readAll();list.splice(+b.dataset[`del${key}`],1);renderTL(list,key,containerId);}}));
+}
+function readTL(list,key){document.querySelectorAll(`[data-${key}]`).forEach(inp=>list[+inp.dataset[key]][inp.dataset.k]=inp.value);}
+$("addExp").addEventListener("click",()=>{readAll();data.experience.unshift({date:"",title:"",org:"",desc:""});renderTL(data.experience,"exp","expList");});
+$("addEdu").addEventListener("click",()=>{readAll();data.education.unshift({date:"",title:"",org:"",desc:""});renderTL(data.education,"edu","eduList");});
+
+function readAll(){readProfile();readProjects();readSkills();readTL(data.experience,"exp");readTL(data.education,"edu");}
+function renderAll(){fillProfile();renderProjects();renderSkills();renderTL(data.experience,"exp","expList");renderTL(data.education,"edu","eduList");}
+
+/* toast */
+let toastTimer;
+function toast(msg,warn=false){$("toastMsg").textContent=msg;$("toast").classList.toggle("warn",warn);$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2800);}
+
+/* Download data.json — this is the file the site reads */
+$("saveBtn").addEventListener("click",()=>{
+  readAll();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="data.json";a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Downloaded data.json — replace the old file next to index.html");
+});
+
+/* Publish to Firebase (password-gated) */
+$("publishBtn").addEventListener("click", async ()=>{
+  if (!db){
+    toast("Firebase isn't set up yet — add your config in firebase-config.js.", true);
+    return;
+  }
+  const pass = prompt("Enter dashboard password to publish:");
+  if (pass === null) return;
+  if (pass !== DASHBOARD_PASSWORD){
+    toast("Wrong password.", true);
+    return;
+  }
+  readAll();
+  try {
+    await db.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC)
+      .set(JSON.parse(JSON.stringify(data)));
+    toast("Published! The live site is now updated for everyone.");
+  } catch (e) {
+    console.error(e);
+    toast("Publish failed: " + (e.code || e.message), true);
+  }
+});
+
+/* Load a data.json from disk to keep editing it */
+$("importFile").addEventListener("change",e=>{
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{ data=sanitize(JSON.parse(reader.result)); renderAll(); toast("Loaded "+file.name); }
+    catch(err){ toast("That file isn't valid JSON.",true); }
+  };
+  reader.readAsText(file);
+  e.target.value="";
+});
+
+$("resetBtn").addEventListener("click",()=>{
+  if(!confirm("Reset everything to the original CV content?"))return;
+  data=structuredClone(DEFAULT_DATA);renderAll();toast("Reset to defaults — Download to apply.");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "name": "Mohamed Ashraf",
+  "logo": "MA",
+  "eyebrow": "console.log(\"Hello, World!\")",
+  "roles": ["Frontend Developer", "React & Next.js Developer", "Angular Developer", "UI Enthusiast"],
+  "heroSub": "Frontend Developer crafting dynamic, responsive and user-friendly web applications with a passion for clean UI and performance.",
+  "about": "Frontend Developer with hands-on experience building dynamic, responsive, and user-friendly web applications. Skilled in modern front-end technologies including HTML5, CSS3, JavaScript (ES6), TypeScript, React, Next.js, and Angular, with a solid full-stack background (MEARN). Passionate about clean UI, performance, and staying up to date with the latest technologies to deliver high-quality products.",
+  "aboutTags": [
+    { "name": "React", "icon": "fa-brands fa-react" },
+    { "name": "Next.js", "icon": "fa-solid fa-n" },
+    { "name": "Angular", "icon": "fa-brands fa-angular" },
+    { "name": "TypeScript", "icon": "fa-solid fa-code" },
+    { "name": "Tailwind", "icon": "fa-solid fa-wind" },
+    { "name": "Node.js", "icon": "fa-brands fa-node-js" },
+    { "name": "Figma", "icon": "fa-brands fa-figma" }
+  ],
+  "stats": [
+    { "num": "2+", "label": "Years Experience", "icon": "fa-solid fa-briefcase" },
+    { "num": "8+", "label": "Projects Built", "icon": "fa-solid fa-diagram-project" },
+    { "num": "10+", "label": "Technologies", "icon": "fa-solid fa-layer-group" },
+    { "num": "100%", "label": "Passion for UI", "icon": "fa-solid fa-heart" }
+  ],
+  "email": "mohmmedashrraf@gmail.com",
+  "phone": "+20 101 522 8522",
+  "location": "Cairo, Egypt",
+  "linkedin": "https://www.linkedin.com/in/mohamedashrraf",
+  "github": "https://github.com/mohamedashrraf",
+  "skills": [
+    { "icon": "fa-brands fa-react", "color": "#61DAFB", "name": "React & Next.js", "desc": "SPA / SSR apps" },
+    { "icon": "fa-brands fa-angular", "color": "#DD0031", "name": "Angular & RxJS", "desc": "Enterprise apps" },
+    { "icon": "fa-brands fa-js", "color": "#F7DF1E", "name": "JavaScript ES6+", "desc": "TypeScript, DOM/BOM" },
+    { "icon": "fa-brands fa-html5", "color": "#E44D26", "name": "HTML5 & CSS3", "desc": "SASS, animations" },
+    { "icon": "fa-brands fa-sass", "color": "#CD6799", "name": "SASS & SCSS", "desc": "Styling at scale" },
+    { "icon": "fa-solid fa-wind", "color": "#38BDF8", "name": "Tailwind CSS", "desc": "Utility-first UI" },
+    { "icon": "fa-brands fa-bootstrap", "color": "#7952B3", "name": "Bootstrap", "desc": "Responsive grids" },
+    { "icon": "fa-brands fa-node-js", "color": "#3C873A", "name": "Node.js & Express", "desc": "REST APIs" },
+    { "icon": "fa-solid fa-leaf", "color": "#4DB33D", "name": "MongoDB", "desc": "Mongoose ODM" },
+    { "icon": "fa-brands fa-figma", "color": "#A259FF", "name": "UI/UX Design", "desc": "Figma prototypes" },
+    { "icon": "fa-solid fa-vial-circle-check", "color": "#C21325", "name": "Unit Testing", "desc": "Jest & Karma" },
+    { "icon": "fa-brands fa-git-alt", "color": "#F05033", "name": "Git & GitHub", "desc": "Version control" }
+  ],
+  "experience": [
+    { "date": "Dec 2024 — Present", "title": "Frontend Developer", "org": "El-Moasser Books", "desc": "Building and maintaining modern, responsive web interfaces for educational products." },
+    { "date": "Sep 2024 — Dec 2024", "title": "Frontend Developer (Project-based)", "org": "Argaam", "desc": "Delivered frontend features for a financial content platform on a project basis." }
+  ],
+  "education": [
+    { "date": "Jul 2023 — Nov 2023", "title": "Full-Stack Web Development (MEARN)", "org": "ITI — Information Technology Institute", "desc": "Intensive code camp covering MongoDB, Express, Angular, React and Node.js." },
+    { "date": "2017 — 2021", "title": "Bachelor of Computers & Information", "org": "Assiut University", "desc": "Graduation project (AI Melanoma Detector) grade: A." }
+  ],
+  "projects": [
+    { "title": "CMS — Content Management System", "desc": "Manage blog posts (create, edit, delete) and user roles with a clean admin flow.", "tags": [{"name":"Angular","icon":"fa-brands fa-angular"},{"name":"TypeScript","icon":"fa-solid fa-code"},{"name":"RxJS","icon":"fa-solid fa-bolt"}], "icon": "fa-solid fa-layer-group", "grad": "linear-gradient(135deg,#7C5CFF,#00E0FF)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/CMS" },
+    { "title": "Event Management App", "desc": "ITI graduation project: manage events, hosts and live event-room chats. Full-stack MEARN.", "tags": [{"name":"React","icon":"fa-brands fa-react"},{"name":"Node.js","icon":"fa-brands fa-node-js"},{"name":"MongoDB","icon":"fa-solid fa-leaf"}], "icon": "fa-solid fa-calendar-check", "grad": "linear-gradient(135deg,#FF5C8A,#FFC24B)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/Event-Management" },
+    { "title": "AI Melanoma Detector", "desc": "Skin-cancer detection web app powered by an AI model that helps doctors classify samples.", "tags": [{"name":"AI","icon":"fa-solid fa-brain"},{"name":"Web App","icon":"fa-solid fa-globe"},{"name":"Health","icon":"fa-solid fa-heart-pulse"}], "icon": "fa-solid fa-brain", "grad": "linear-gradient(135deg,#00E0FF,#3C873A)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/AI-Melanoma" },
+    { "title": "Movies App", "desc": "Browse popular movies, view details, and manage a personal wishlist.", "tags": [{"name":"Angular","icon":"fa-brands fa-angular"},{"name":"API","icon":"fa-solid fa-plug"},{"name":"Wishlist","icon":"fa-solid fa-heart"}], "icon": "fa-solid fa-clapperboard", "grad": "linear-gradient(135deg,#F72585,#7209B7)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/M-Movies" },
+    { "title": "Store App", "desc": "E-commerce app to browse, search and add products to a shopping cart.", "tags": [{"name":"Angular","icon":"fa-brands fa-angular"},{"name":"E-commerce","icon":"fa-solid fa-cart-shopping"}], "icon": "fa-solid fa-cart-shopping", "grad": "linear-gradient(135deg,#FFC24B,#FF5C8A)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/product-store" },
+    { "title": "Trello Clone", "desc": "Task and process management with boards and drag-friendly workflows.", "tags": [{"name":"React","icon":"fa-brands fa-react"},{"name":"Next.js","icon":"fa-solid fa-n"}], "icon": "fa-brands fa-trello", "grad": "linear-gradient(135deg,#0079BF,#00E0FF)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/Trello" },
+    { "title": "Saraha App", "desc": "Receive anonymous messages through a simple, friendly interface.", "tags": [{"name":"React","icon":"fa-brands fa-react"},{"name":"Auth","icon":"fa-solid fa-lock"}], "icon": "fa-solid fa-envelope-open-text", "grad": "linear-gradient(135deg,#3C873A,#00E0FF)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/saraha" },
+    { "title": "Instagram Clone", "desc": "Posts and likes in an Instagram-style feed built with vanilla JS.", "tags": [{"name":"JavaScript","icon":"fa-brands fa-js"},{"name":"Bootstrap","icon":"fa-brands fa-bootstrap"}], "icon": "fa-brands fa-instagram", "grad": "linear-gradient(135deg,#833AB4,#FD1D1D,#FCB045)", "live": "https://www.google.com", "code": "https://github.com/mohamedashrraf/instagram" }
+  ]
+}
